@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AAALAY · Meritto CRM Dashboard · AY 2026-27</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* CSS VARIABLES & RESET */
+:root {
+  --bg:#f5f4f0; --surface:#fff; --surface2:#f9f8f5;
+  --border:#e2e0d8; --border2:#d0cec4;
+  --text:#1a1916; --muted:#6b6860; --dim:#a8a59e;
+  --red:#c8352a; --red-bg:#fef2f1; --red-border:#f5c6c3;
+  --amber:#b85c00; --amber-bg:#fff8f0; --amber-border:#f5d9b8;
+  --green:#1a6b3a; --green-bg:#f0f9f4; --green-border:#b8e2c8;
+  --blue:#1a4b8c; --blue-bg:#f0f5fd; --blue-border:#b8cef0;
+  --purple:#5b21b6; --purple-bg:#f5f3ff; --purple-border:#c4b5fd;
+  --mono:'IBM Plex Mono',monospace; --body:'Sora',sans-serif;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 0 0 1px var(--border);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:13px;line-height:1.5;}
+button{font-family:var(--body);cursor:pointer;}
+
+/* ── UPLOAD SCREEN ─────────────────────── */
+#uploadScreen{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:var(--text);padding:40px 20px;
+}
+.upload-logo{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:0.14em;color:rgba(255,255,255,0.35);text-transform:uppercase;margin-bottom:44px;}
+.upload-card{background:#242220;border:1px solid #333;border-radius:12px;padding:44px;max-width:640px;width:100%;text-align:center;}
+.upload-title{font-family:var(--mono);font-size:20px;font-weight:700;color:#fff;letter-spacing:0.04em;margin-bottom:8px;}
+.upload-sub{font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:32px;line-height:1.7;}
+.load-btn{width:100%;padding:13px;background:#f59e0b;color:#1a1916;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:var(--body);letter-spacing:0.04em;transition:all 0.15s;opacity:0.4;cursor:not-allowed;}
+.load-btn.ready{opacity:1;cursor:pointer;}.load-btn.ready:hover{background:#e08e00;}
+.col-note{margin-top:20px;padding:12px 16px;background:rgba(26,75,140,0.15);border:1px solid rgba(26,75,140,0.3);border-radius:8px;text-align:left;}
+.col-note-title{font-family:var(--mono);font-size:10px;color:#60a0e0;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.col-note-body{font-size:11px;color:rgba(255,255,255,0.4);line-height:1.7;}
+.col-note code{font-family:var(--mono);color:#a0c0ff;background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px;}
+
+/* ── NAV ───────────────────────────────── */
+.nav{background:var(--text);color:#fff;height:48px;display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:200;}
+.nav-brand{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:0.12em;margin-right:28px;white-space:nowrap;}
+.nav-tabs{display:flex;height:100%;overflow-x:auto;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{padding:0 14px;height:100%;display:flex;align-items:center;font-size:11px;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,255,255,0.45);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;}
+.nav-tab:hover{color:rgba(255,255,255,0.85);}
+.nav-tab.active{color:#fff;border-bottom:2px solid #f59e0b;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.file-pill{font-family:var(--mono);font-size:10px;color:#4ade80;background:rgba(74,222,128,0.1);padding:3px 10px;border-radius:20px;border:1px solid rgba(74,222,128,0.2);display:flex;align-items:center;gap:5px;}
+.live-dot{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.reload-btn{font-size:10px;font-family:var(--mono);color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:4px 10px;border-radius:4px;cursor:pointer;transition:all 0.15s;}
+.reload-btn:hover{color:#fff;background:rgba(255,255,255,0.1);}
+
+/* ── VERDICT ───────────────────────────── */
+.verdict-strip{padding:7px 24px;font-size:11px;font-weight:600;letter-spacing:0.04em;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;}
+.verdict-strip.red{background:var(--red);color:#fff;}
+.verdict-strip.amber{background:var(--amber);color:#fff;}
+.verdict-strip.green{background:var(--green);color:#fff;}
+
+/* ── MAIN & GRIDS ──────────────────────── */
+.main{padding:20px 24px;max-width:1440px;margin:0 auto;}
+.tab-content{display:none;}.tab-content.active{display:block;}
+.section-label{font-size:10px;font-family:var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.kpi-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:20px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.panel{background:var(--surface);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;}
+.panel-header{padding:13px 16px 9px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.panel-title{font-size:12px;font-weight:600;}
+.panel-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.panel-body{padding:14px 16px;}
+
+/* ── BADGES & KPI CARDS ────────────────── */
+.panel-badge{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:3px;font-weight:600;white-space:nowrap;}
+.badge-r{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.badge-a{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.badge-g{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.badge-b{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.badge-gray{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.kpi-card{background:var(--surface);border-radius:6px;padding:14px 14px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.kpi-card.red::after{background:var(--red);}
+.kpi-card.amber::after{background:#f59e0b;}
+.kpi-card.green::after{background:var(--green);}
+.kpi-card.blue::after{background:var(--blue);}
+.kpi-tag{font-size:9px;font-family:var(--mono);color:var(--dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;}
+.kpi-number{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1;margin-bottom:4px;}
+.kpi-card.red .kpi-number{color:var(--red);}
+.kpi-card.amber .kpi-number{color:var(--amber);}
+.kpi-card.green .kpi-number{color:var(--green);}
+.kpi-card.blue .kpi-number{color:var(--blue);}
+.kpi-sub{font-size:10px;color:var(--muted);line-height:1.3;}
+.kpi-verdict{display:inline-block;margin-top:5px;font-size:9px;font-family:var(--mono);font-weight:600;padding:2px 6px;border-radius:3px;letter-spacing:0.04em;}
+.vr{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.va{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.vg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.vb{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+
+/* ── TABLES & UTILS ────────────────────── */
+.dt{width:100%;border-collapse:collapse;}
+.dt th{font-size:9px;font-family:var(--mono);letter-spacing:0.08em;text-transform:uppercase;color:var(--dim);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border2);background:var(--surface2);white-space:nowrap;}
+.dt td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tr:hover td{background:var(--surface2);}
+.dt tfoot td{font-weight:700;background:var(--surface2);border-top:2px solid var(--border2);border-bottom:none;}
+.tr{text-align:right;}.tm{font-family:var(--mono);}
+.c-r{color:var(--red);}.c-a{color:var(--amber);}.c-g{color:var(--green);}.c-b{color:var(--blue);}.c-m{color:var(--muted);}
+.fw6{font-weight:600;}
+.scroll-top{position:fixed;bottom:20px;right:20px;width:36px;height:36px;background:var(--text);color:#fff;border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.2);z-index:999;}
+
+/* Marketing 6-col KPI responsive */
+@media(max-width:1200px){#mktKpiGrid{grid-template-columns:repeat(3,1fr)!important}}
+@media(max-width:768px){#mktKpiGrid{grid-template-columns:repeat(2,1fr)!important}}
+</style>
+</head>
+<body>
+
+<div id="uploadScreen">
+  <div class="upload-logo">AAALAY HOSTELS · MERITTO CRM LIVE DASHBOARD · AY 2026-27</div>
+  <div class="upload-card">
+    <div class="upload-title" id="loadingTitle">⏳ Loading CRM Data…</div>
+    <div class="upload-sub" id="loadingSub">Fetching live data from Google Sheets. Please wait a moment.</div>
+    <div id="loadingSpinner" style="margin:32px auto;width:48px;height:48px;border:4px solid rgba(245,158,11,0.2);border-top-color:#f59e0b;border-radius:50%;animation:spin 0.9s linear infinite;"></div>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+    <div id="loadingError" style="display:none;">
+      <div style="font-size:32px;margin-bottom:12px;">⚠️</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:20px;line-height:1.7;" id="loadingErrorMsg">Could not load data.</div>
+      <button class="load-btn ready" onclick="fetchGoogleSheetsCsv()" style="max-width:280px;margin:0 auto;">↺ Try Again</button>
+    </div>
+    <div class="col-note" style="margin-top:24px;text-align:left;">
+      <div class="col-note-title">🔗 Live Data Source — Google Sheets</div>
+      <div class="col-note-body" style="word-break:break-all;">
+        Connected to your published Google Sheet (AAALAY Meritto CRM).<br><br>
+        <span style="color:#a0c0ff;">Sheet ID:</span> <code>2PACX-1vR...FvTY6</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="dashboardScreen" style="display:none;">
+  <div class="verdict-strip" id="verdictStrip">Loading…</div>
+  <nav class="nav">
+    <div class="nav-brand">AAALAY · CRM DASHBOARD</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('marketing',this)">📊 Marketing</button>
+      </div>
+    <div class="nav-right">
+      <div class="file-pill"><div class="live-dot"></div><span id="navFilename">—</span></div>
+      <button class="reload-btn" onclick="reloadFile()">↺ Refresh</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="tab-content active" id="tab-marketing">
+
+      <div style="background:linear-gradient(135deg,var(--text) 0%,#1e1b18 100%);border-radius:10px;padding:18px 22px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:4px;">Marketing + Admissions</div>
+          <div style="font-size:18px;font-weight:700;color:#fff;">Lead Leakage Command Center</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.45);margin-top:3px;">Reduce leakage · Track campaigns · Improve conversion · Monitor counselors</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:6px;overflow:hidden;" id="mktPeriodToggle">
+            <button onclick="setMktPeriod('weekly',this)" class="mkt-period-btn" style="font-family:var(--mono);font-size:10px;padding:5px 12px;border:none;background:transparent;color:rgba(255,255,255,0.45);cursor:pointer;transition:all 0.15s;">Weekly</button>
+            <button onclick="setMktPeriod('monthly',this)" class="mkt-period-btn mkt-period-active" style="font-family:var(--mono);font-size:10px;padding:5px 12px;border:none;background:#f59e0b;color:#1a1916;cursor:pointer;font-weight:700;">Monthly</button>
+            <button onclick="setMktPeriod('overall',this)" class="mkt-period-btn" style="font-family:var(--mono);font-size:10px;padding:5px 12px;border:none;background:transparent;color:rgba(255,255,255,0.45);cursor:pointer;transition:all 0.15s;">Overall</button>
+          </div>
+          <span style="font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.35);" id="mkt-filter-count">— leads</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px;" id="mktKpiGrid"></div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--shadow);">
+        <span style="font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--dim);">🔍 Filters:</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label style="font-size:10px;font-family:var(--mono);color:var(--muted);white-space:nowrap;">Channel</label>
+          <select id="mkt-channel" onchange="renderMarketingTab()" style="font-family:var(--mono);font-size:11px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:5px;padding:5px 10px;min-width:160px;cursor:pointer;"><option value="">All Channels</option></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label style="font-size:10px;font-family:var(--mono);color:var(--muted);white-space:nowrap;">Campaign</label>
+          <select id="mkt-campaign" onchange="renderMarketingTab()" style="font-family:var(--mono);font-size:11px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:5px;padding:5px 10px;min-width:200px;cursor:pointer;"><option value="">All Campaigns</option></select>
+        </div>
+        <button onclick="resetMktFilters()" style="font-family:var(--mono);font-size:10px;background:var(--surface2);color:var(--muted);border:1px solid var(--border2);border-radius:5px;padding:5px 12px;cursor:pointer;">↺ Reset All</button>
+      </div>
+
+      <div class="section-divider">Performance Tracking — Lead Quality & Campaign Deep Dive</div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        
+        <div class="panel" style="margin-bottom:0;">
+          <div class="panel-header" style="background:var(--surface2);">
+            <div>
+              <div class="panel-title">🏢 Property Level — ADS Campaign Lead Quality</div>
+              <div class="panel-sub">Campaign performance mapped by associated Property/College.</div>
+            </div>
+            <span class="panel-badge badge-b" id="mkt-prop-badge">—</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="dt" id="mkt-prop-table">
+              <thead><tr>
+                <th>Property</th>
+                <th class="tr">Total Leads</th>
+                <th class="tr">Qualified Leads</th>
+                <th class="tr">Qualified %</th>
+                <th class="tr">Pipeline</th>
+                <th class="tr">Won</th>
+              </tr></thead>
+              <tbody id="mkt-prop-body"></tbody>
+              <tfoot id="mkt-prop-foot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0;">
+          <div class="panel-header" style="background:var(--surface2);">
+            <div>
+              <div class="panel-title">📅 Month-Wise Lead Quality Breakdown</div>
+              <div class="panel-sub">Volume and qualification trends over time.</div>
+            </div>
+            <span class="panel-badge badge-b" id="mkt-month-badge">—</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="dt" id="mkt-month-table">
+              <thead><tr>
+                <th>Month</th>
+                <th class="tr">Total Leads</th>
+                <th class="tr">Qualified Leads</th>
+                <th class="tr">Qualified %</th>
+                <th style="width:100px;">Trend</th>
+              </tr></thead>
+              <tbody id="mkt-month-body"></tbody>
+              <tfoot id="mkt-month-foot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header" style="background:var(--surface2);">
+          <div>
+            <div class="panel-title">📊 Lead Quality — Overall Leads · Count + Percentage</div>
+            <div class="panel-sub">Detailed breakdown of Sub-stages to track marketing good-going and exact lead positions.</div>
+          </div>
+          <span class="panel-badge badge-g" id="mkt-quality-badge">—</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="dt" id="mkt-quality-table">
+            <thead><tr>
+              <th>Lead Sub-stage Category</th>
+              <th class="tr">Count</th>
+              <th class="tr">% of Total</th>
+              <th>Volume Bar</th>
+            </tr></thead>
+            <tbody id="mkt-quality-body"></tbody>
+            <tfoot id="mkt-quality-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+      </div></div><button class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA LOGIC & RENDERING
+// ══════════════════════════════════════════════════════
+
+const GSHEETS_BASE_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQiD0zBmsxzJ0bZdh41A1fjOfA6QyRGYCMSzAKrrRyJYMe0-5dxW6tMOQdk5lCVaFuPpCtr5wL3Rc3B/pub?output=csv';
+
+let rawRows = [];
+let globalMetrics = null;
+let _mktPeriod = 'overall';
+
+async function fetchGoogleSheetsCsv() {
+  document.getElementById('uploadScreen').style.display = 'flex';
+  document.getElementById('dashboardScreen').style.display = 'none';
+  const csvUrl = GSHEETS_BASE_URL + '&cachebust=' + Date.now();
+  try {
+    const response = await fetch(csvUrl);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const csvText = await response.text();
+    rawRows = parseCSV(csvText);
+    globalMetrics = calculateMetrics(rawRows);
+    
+    document.getElementById('uploadScreen').style.display = 'none';
+    document.getElementById('dashboardScreen').style.display = 'block';
+    renderMarketingTab();
+  } catch (err) {
+    document.getElementById('loadingSpinner').style.display = 'none';
+    document.getElementById('loadingError').style.display = 'block';
+    document.getElementById('loadingErrorMsg').innerHTML = `<strong style="color:#f87171;">${err.message}</strong>`;
+  }
+}
+
+function reloadFile() {
+  fetchGoogleSheetsCsv();
+}
+
+function parseCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  const headers = parseLine(lines[0]).map(h => h.trim().replace(/^"|"$/g,''));
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = parseLine(lines[i]);
+    const row = {};
+    headers.forEach((h,j) => row[h] = (vals[j]||'').trim().replace(/^"|"$/g,''));
+    if (row['Lead Stage'] || row['Registered Name']) rows.push(row);
+  }
+  return rows;
+}
+
+function parseLine(line) {
+  const r=[]; let cur='', inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){inQ=!inQ;}else if(c===','&&!inQ){r.push(cur);cur='';}else cur+=c;
+  }
+  r.push(cur); return r;
+}
+
+function parseDateFlexible(s) {
+  if (!s) return null;
+  s = s.trim();
+  let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+  m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+
+function calculateMetrics(rows) {
+  return { total: rows.length, rows: rows }; // Simplified for Marketing Deep Dive
+}
+
+// ══════════════════════════════════════════════════════
+// MARKETING TAB NEW PANELS LOGIC
+// ══════════════════════════════════════════════════════
+
+function getMktFilteredRows() {
+  const ch = (document.getElementById('mkt-channel')?.value || '').trim();
+  const camp = (document.getElementById('mkt-campaign')?.value || '').trim();
+  return (globalMetrics.rows || []).filter(r => {
+    const rch = (r['Primary Traffic Channel']||'').trim();
+    const rcamp = (r['Primary Registration Campaign']||'').trim();
+    if (ch && rch !== ch) return false;
+    if (camp && rcamp !== camp) return false;
+    return true;
+  });
+}
+
+function isLeadQualified(r) {
+  const stage = (r['Lead Stage']||'').trim();
+  const sub = (r['Lead Sub Stage']||'').trim();
+  return sub === 'Booking Done' || ['Hot Lead', 'Warm Lead - Decision Pending', 'Payment'].includes(stage);
+}
+
+function renderMktPropertyLevel(rows) {
+  const map = {};
+  rows.forEach(r => {
+    // Determine Property based on College Name or Campaign deep links (fallback generic)
+    const rawCollege = (r['College Name'] || r['Course'] || r['Primary Registration Campaign'] || 'Unmapped').trim();
+    const prop = rawCollege.substring(0, 30); // truncate for neatness
+    
+    if (!map[prop]) map[prop] = { total: 0, qual: 0, won: 0, pipeline: 0 };
+    map[prop].total++;
+    
+    const sub = (r['Lead Sub Stage']||'').trim();
+    const won = sub === 'Booking Done';
+    const qual = isLeadQualified(r);
+    
+    if (qual) map[prop].qual++;
+    if (won) map[prop].won++;
+    if (qual && !won) map[prop].pipeline++;
+  });
+
+  const sorted = Object.entries(map).sort((a,b) => b[1].total - a[1].total).slice(0, 15);
+  let gTot=0, gQual=0, gWon=0, gPipe=0;
+
+  const tbody = sorted.map(([p, v]) => {
+    gTot+=v.total; gQual+=v.qual; gWon+=v.won; gPipe+=v.pipeline;
+    const qualPct = v.total > 0 ? (v.qual / v.total * 100).toFixed(1) : '0.0';
+    const qualColor = parseFloat(qualPct) >= 30 ? 'var(--green)' : parseFloat(qualPct) >= 15 ? 'var(--amber)' : 'var(--red)';
+    return `<tr>
+      <td class="fw6" style="color:var(--blue);">${p}</td>
+      <td class="tm tr">${v.total}</td>
+      <td class="tm tr" style="font-weight:600;">${v.qual}</td>
+      <td class="tm tr" style="color:${qualColor};font-weight:700;">${qualPct}%</td>
+      <td class="tm tr" style="color:var(--amber);">${v.pipeline}</td>
+      <td class="tm tr" style="color:var(--green);font-weight:700;">${v.won}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="tm tr c-m" style="text-align:center;">No property data found</td></tr>';
+
+  const gPct = gTot > 0 ? (gQual/gTot*100).toFixed(1) : '0.0';
+  document.getElementById('mkt-prop-body').innerHTML = tbody;
+  document.getElementById('mkt-prop-foot').innerHTML = `<tr>
+    <td>GRAND TOTAL</td>
+    <td class="tm tr">${gTot}</td>
+    <td class="tm tr">${gQual}</td>
+    <td class="tm tr" style="color:var(--text);">${gPct}%</td>
+    <td class="tm tr">${gPipe}</td>
+    <td class="tm tr">${gWon}</td>
+  </tr>`;
+}
+
+function renderMktMonthWise(rows) {
+  const map = {};
+  rows.forEach(r => {
+    const d = parseDateFlexible(r['User Registration Date']||'');
+    const monthKey = d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` : 'Unknown';
+    const monthLabel = d ? d.toLocaleString('default', { month: 'short', year: 'numeric' }) : 'Unknown';
+    
+    if (!map[monthKey]) map[monthKey] = { label: monthLabel, total: 0, qual: 0 };
+    map[monthKey].total++;
+    if (isLeadQualified(r)) map[monthKey].qual++;
+  });
+
+  const sorted = Object.entries(map).sort((a,b) => a[0].localeCompare(b[0]));
+  let gTot=0, gQual=0;
+  
+  const tbody = sorted.map(([k, v]) => {
+    gTot+=v.total; gQual+=v.qual;
+    const qualPct = v.total > 0 ? (v.qual / v.total * 100).toFixed(1) : '0.0';
+    const barW = Math.max(2, parseFloat(qualPct));
+    return `<tr>
+      <td class="fw6">${v.label}</td>
+      <td class="tm tr">${v.total}</td>
+      <td class="tm tr fw6" style="color:var(--blue);">${v.qual}</td>
+      <td class="tm tr">${qualPct}%</td>
+      <td>
+        <div style="height:6px;background:var(--bg);border-radius:3px;overflow:hidden;width:100%;">
+          <div style="height:100%;width:${barW}%;background:var(--blue);border-radius:3px;"></div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="tm tr c-m" style="text-align:center;">No date data found</td></tr>';
+
+  const gPct = gTot > 0 ? (gQual/gTot*100).toFixed(1) : '0.0';
+  document.getElementById('mkt-month-body').innerHTML = tbody;
+  document.getElementById('mkt-month-foot').innerHTML = `<tr>
+    <td>GRAND TOTAL</td>
+    <td class="tm tr">${gTot}</td>
+    <td class="tm tr">${gQual}</td>
+    <td class="tm tr">${gPct}%</td>
+    <td></td>
+  </tr>`;
+}
+
+function renderMktOverallQuality(rows) {
+  const map = {};
+  let totalValid = 0;
+  rows.forEach(r => {
+    const sub = (r['Lead Sub Stage']||'').trim() || (r['Lead Stage']||'').trim() || 'Unmapped';
+    if (!map[sub]) map[sub] = 0;
+    map[sub]++;
+    totalValid++;
+  });
+
+  const sorted = Object.entries(map).sort((a,b) => b[1] - a[1]);
+  
+  const tbody = sorted.map(([sub, count]) => {
+    const pct = totalValid > 0 ? (count / totalValid * 100).toFixed(1) : '0.0';
+    const barW = Math.max(1, parseFloat(pct));
+    
+    // Formatting tracking tags
+    let tag = '';
+    let barColor = 'var(--blue)';
+    if (sub.includes('Booking') || sub.includes('Payment')) { barColor = 'var(--green)'; tag = '<span class="panel-badge badge-g">🏆 Won</span>'; }
+    else if (sub.includes('Hot') || sub.includes('Visit')) { barColor = 'var(--red)'; tag = '<span class="panel-badge badge-r">🔥 Hot</span>'; }
+    else if (sub.includes('Warm')) { barColor = 'var(--amber)'; tag = '<span class="panel-badge badge-a">🟡 Warm</span>'; }
+    else if (sub.includes('Lost') || sub.includes('Not Resp')) { barColor = 'var(--muted)'; tag = '<span class="panel-badge badge-gray">❌ Junk/Lost</span>'; }
+
+    return `<tr>
+      <td><span class="fw6">${sub}</span> <span style="margin-left:8px;">${tag}</span></td>
+      <td class="tm tr fw6">${count}</td>
+      <td class="tm tr" style="color:var(--muted);">${pct}%</td>
+      <td style="min-width:150px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;">
+            <div style="width:${barW}%;height:100%;border-radius:4px;background:${barColor};opacity:0.85;"></div>
+          </div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--dim);min-width:30px;">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4" class="tm tr c-m" style="text-align:center;">No sub-stage data found</td></tr>';
+
+  document.getElementById('mkt-quality-body').innerHTML = tbody;
+  document.getElementById('mkt-quality-foot').innerHTML = `<tr>
+    <td>GRAND TOTAL</td>
+    <td class="tm tr">${totalValid}</td>
+    <td class="tm tr">100.0%</td>
+    <td></td>
+  </tr>`;
+}
+
+function renderMarketingTab() {
+  const filteredRows = getMktFilteredRows();
+  document.getElementById('mkt-filter-count').textContent = `${filteredRows.length} leads`;
+  
+  // KPI Setup (Simple demo counters)
+  const bookings = filteredRows.filter(r => (r['Lead Sub Stage']||'') === 'Booking Done').length;
+  const hots = filteredRows.filter(r => (r['Lead Stage']||'') === 'Hot Lead').length;
+  
+  document.getElementById('mktKpiGrid').innerHTML = `
+    <div class="kpi-card blue"><div class="kpi-tag">Total Leads</div><div class="kpi-number">${filteredRows.length}</div></div>
+    <div class="kpi-card green"><div class="kpi-tag">Bookings Done</div><div class="kpi-number">${bookings}</div></div>
+    <div class="kpi-card red"><div class="kpi-tag">Hot Leads</div><div class="kpi-number">${hots}</div></div>
+  `;
+
+  // Render the newly requested panels
+  renderMktPropertyLevel(filteredRows);
+  renderMktMonthWise(filteredRows);
+  renderMktOverallQuality(filteredRows);
+}
+
+function resetMktFilters() {
+  if(document.getElementById('mkt-channel')) document.getElementById('mkt-channel').value = '';
+  if(document.getElementById('mkt-campaign')) document.getElementById('mkt-campaign').value = '';
+  renderMarketingTab();
+}
+
+function showTab(tabId, el) {
+  document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+  document.getElementById('tab-'+tabId).classList.add('active');
+  if (tabId === 'marketing') renderMarketingTab();
+}
+
+fetchGoogleSheetsCsv();
+
+</script>
+</body>
+</html>
